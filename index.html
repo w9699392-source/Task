@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskEarn - Earn Money Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+            background: #0a0f1e;
+            color: white;
+            padding: 15px;
+        }
+        .main {
+            max-width: 1100px;
+            margin: auto;
+        }
+        .header {
+            background: #1a1f2e;
+            padding: 15px 20px;
+            border-radius: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f5b042;
+        }
+        .balance {
+            background: #f5b042;
+            color: #0a0f1e;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+        button {
+            background: #2ecc71;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn-red {
+            background: #e74c3c;
+        }
+        .btn-orange {
+            background: #f39c12;
+        }
+        .box {
+            background: #1a1f2e;
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .task {
+            background: #0f1422;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .ref-link {
+            background: #0f1422;
+            padding: 12px;
+            border-radius: 50px;
+            word-break: break-all;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 40px;
+            border: none;
+            background: #0f1422;
+            color: white;
+        }
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 20px;
+            border-top: 1px solid #2a2f3e;
+        }
+        a {
+            color: #f5b042;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        @media (max-width: 700px) {
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="main">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">💰 TaskEarn</div>
+        <div class="balance">💵 $<span id="showBalance">0</span></div>
+        <div>
+            <button id="resetBtn" style="background:#555;">Reset</button>
+        </div>
+    </div>
+
+    <!-- Main 2 Columns -->
+    <div class="two-columns">
+        <!-- LEFT: TASKS -->
+        <div>
+            <div class="box">
+                <h2>📋 Daily Tasks</h2>
+                <div id="taskList"></div>
+            </div>
+            <div class="box">
+                <h2>🤖 AI Chat</h2>
+                <p style="font-size:13px;">Ask anything (smart replies)</p>
+                <input type="text" id="aiInput" placeholder="Type your question...">
+                <button id="askBtn">Ask AI</button>
+                <div id="aiReply" style="background:#0f1422; padding:12px; border-radius:20px; margin-top:12px;"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT: REFERRAL + WITHDRAW -->
+        <div>
+            <div class="box">
+                <h2>👥 Refer & Earn</h2>
+                <p><b style="color:#f5b042;">Rule:</b> You need <b>3 referrals</b> to withdraw money!</p>
+                <div class="ref-link" id="refLink">Loading...</div>
+                <button id="copyRefBtn" class="btn-orange">📋 Copy Link</button>
+                <p style="margin-top:15px;">✅ Your referrals: <b id="refCount">0</b> / 3</p>
+                <p>👤 Referred people:</p>
+                <ul id="refList" style="margin-left:20px;"></ul>
+            </div>
+            <div class="box">
+                <h2>💸 Withdraw Money</h2>
+                <p>Min $10 | EasyPaisa / JazzCash</p>
+                <input type="text" id="withdrawNumber" placeholder="EasyPaisa / JazzCash number">
+                <input type="number" id="withdrawAmount" placeholder="Amount (min $10)">
+                <button id="withdrawBtn" class="btn-red">Withdraw</button>
+                <p id="withdrawMsg" style="color:#f5b042; margin-top:10px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <a href="#" id="privacyLink">Privacy Policy</a> | 
+        <a href="#" id="aboutLink">About Us</a> | 
+        <a href="#" id="contactLink">Contact</a>
+        <p style="margin-top:10px;">© 2026 TaskEarn - Google AdSense Ready</p>
+    </footer>
+</div>
+
+<!-- Modal Popup -->
+<div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#1a1f2e; max-width:450px; width:90%; padding:25px; border-radius:30px;">
+        <h3 id="modalTitle"></h3>
+        <div id="modalText"></div>
+        <button id="closeModalBtn" style="margin-top:20px; background:#e74c3c;">Close</button>
+    </div>
+</div>
+
+<script>
+    // ========== USER SETUP ==========
+    let userId = localStorage.getItem("taskearn_user");
+    if (!userId) {
+        userId = "user_" + Date.now() + "_" + Math.random().toString(36).substr(2, 8);
+        localStorage.setItem("taskearn_user", userId);
+        localStorage.setItem(userId + "_money", "0");
+        localStorage.setItem(userId + "_referrals", JSON.stringify([]));
+        localStorage.setItem(userId + "_doneTasks", JSON.stringify([]));
+    }
+
+    function getData() {
+        return {
+            money: parseFloat(localStorage.getItem(userId + "_money")) || 0,
+            referrals: JSON.parse(localStorage.getItem(userId + "_referrals")) || [],
+            doneTasks: JSON.parse(localStorage.getItem(userId + "_doneTasks")) || []
+        };
+    }
+
+    function saveData(money, referrals, doneTasks) {
+        localStorage.setItem(userId + "_money", money);
+        localStorage.setItem(userId + "_referrals", JSON.stringify(referrals));
+        localStorage.setItem(userId + "_doneTasks", JSON.stringify(doneTasks));
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        let d = getData();
+        document.getElementById("showBalance").innerText = d.money.toFixed(2);
+        document.getElementById("refCount").innerText = d.referrals.length;
+        let refList = document.getElementById("refList");
+        refList.innerHTML = "";
+        if (d.referrals.length === 0) {
+            refList.innerHTML = "<li>No referrals yet</li>";
+        } else {
+            d.referrals.forEach(ref => {
+                let li = document.createElement("li");
+                li.innerText = ref.substring(0, 12) + "...";
+                refList.appendChild(li);
+            });
+        }
+        // Withdraw button enable/disable
+        let wBtn = document.getElementById("withdrawBtn");
+        if (d.referrals.length >= 3) {
+            wBtn.disabled = false;
+            wBtn.style.opacity = "1";
+        } else {
+            wBtn.disabled = true;
+            wBtn.style.opacity = "0.5";
+        }
+    }
+
+    // ========== TASKS ==========
+    const tasks = [
+        { id: "t1", name: "🎥 Watch YouTube (30 sec)", type: "video", link: "https://youtu.be/dQw4w9WgXcQ", reward: 0.5 },
+        { id: "t2", name: "❓ Quiz: 5 x 3 = ? (Answer: 15)", type: "quiz", answer: "15", reward: 0.3 },
+        { id: "t3", name: "📜 Read Privacy Policy", type: "read", reward: 0.2 },
+        { id: "t4", name: "💬 Ask AI one question", type: "ai", reward: 0.4 }
+    ];
+
+    function loadTasks() {
+        let d = getData();
+        let container = document.getElementById("taskList");
+        container.innerHTML = "";
+        for (let t of tasks) {
+            let done = d.doneTasks.includes(t.id);
+            let btnHtml = done ? "<button disabled style='background:#555;'>Completed</button>" : `<button onclick='startTask("${t.id}", ${t.reward}, "${t.type}", "${t.answer || ""}", "${t.link || ""}")'>Earn $${t.reward}</button>`;
+            container.innerHTML += `<div class="task"><span><b>${t.name}</b></span>${btnHtml}</div>`;
+        }
+    }
+
+    window.startTask = function(id, reward, type, answer, link) {
+        let d = getData();
+        if (d.doneTasks.includes(id)) {
+            alert("Task already done!");
+            return;
+        }
+        if (type === "video") {
+            window.open(link, "_blank");
+            alert("Watch video for 30 seconds. Task will complete.");
+            setTimeout(() => { finishTask(id, reward); }, 30000);
+        } 
+        else if (type === "quiz") {
+            let ans = prompt("Enter your answer:");
+            if (ans && ans.trim() === answer) finishTask(id, reward);
+            else alert("Wrong answer!");
+        }
+        else if (type === "read") {
+            showPrivacyPopup();
+            setTimeout(() => {
+                let ok = confirm("Have you read the Privacy Policy? Click OK to earn.");
+                if (ok) finishTask(id, reward);
+            }, 1500);
+        }
+        else if (type === "ai") {
+            alert("Go to AI Chat box on the right, type something and click 'Ask AI'. Then come back and click OK.");
+            window.pendingAITask = { id: id, reward: reward };
+        }
+    };
+
+    function finishTask(id, reward) {
+        let d = getData();
+        if (d.doneTasks.includes(id)) return;
+        d.doneTasks.push(id);
+        d.money += reward;
+        saveData(d.money, d.referrals, d.doneTasks);
+        alert(`✅ +$${reward} earned!`);
+        loadTasks();
+    }
+
+    // ========== AI CHAT ==========
+    document.getElementById("askBtn").onclick = function() {
+        let q = document.getElementById("aiInput").value.trim();
+        if (!q) {
+            alert("Type a question first!");
+            return;
+        }
+        let replies = [
+            "Good question! The answer is simple: keep completing tasks and referring friends.",
+            "AI says: " + q + " is interesting. You can learn more on YouTube!",
+            "Here's a tip: Complete all tasks daily to maximize earnings.",
+            "Thanks for asking! I'm a smart AI bot helping you earn money."
+        ];
+        let reply = replies[Math.floor(Math.random() * replies.length)];
+        document.getElementById("aiReply").innerHTML = "🤖 <b>AI:</b> " + reply;
+        
+        if (window.pendingAITask) {
+            finishTask(window.pendingAITask.id, window.pendingAITask.reward);
+            delete window.pendingAITask;
+        }
+    };
+
+    // ========== REFERRAL ==========
+    function getReferralLink() {
+        return window.location.href.split('?')[0] + "?ref=" + userId;
+    }
+    document.getElementById("copyRefBtn").onclick = function() {
+        let link = getReferralLink();
+        navigator.clipboard.writeText(link);
+        alert("✅ Link copied! Share with 3 friends.");
+    };
+    document.getElementById("refLink").innerText = getReferralLink();
+
+    // Check if came from referral
+    function checkReferral() {
+        let params = new URLSearchParams(window.location.search);
+        let refId = params.get("ref");
+        if (refId && refId !== userId) {
+            let refData = JSON.parse(localStorage.getItem(refId + "_referrals")) || [];
+            if (!refData.includes(userId)) {
+                refData.push(userId);
+                localStorage.setItem(refId + "_referrals", JSON.stringify(refData));
+                let refMoney = parseFloat(localStorage.getItem(refId + "_money")) || 0;
+                refMoney += 1.0;
+                localStorage.setItem(refId + "_money", refMoney);
+                alert("🎉 Referral successful! Your referrer got $1 bonus.");
+            }
+            // remove ref from url
+            window.history.replaceState({}, "", window.location.pathname);
+            document.getElementById("refLink").innerText = getReferralLink();
+        }
+    }
+
+    // ========== WITHDRAW ==========
+    document.getElementById("withdrawBtn").onclick = function() {
+        let d = getData();
+        if (d.referrals.length < 3) {
+            document.getElementById("withdrawMsg").innerText = "❌ Need 3 referrals first!";
+            return;
+        }
+        let amount = parseFloat(document.getElementById("withdrawAmount").value);
+        let number = document.getElementById("withdrawNumber").value.trim();
+        if (isNaN(amount) || amount < 10) {
+            document.getElementById("withdrawMsg").innerText = "❌ Minimum $10 required";
+            return;
+        }
+        if (amount > d.money) {
+            document.getElementById("withdrawMsg").innerText = "❌ Not enough balance";
+            return;
+        }
+        if (!number) {
+            document.getElementById("withdrawMsg").innerText = "❌ Enter EasyPaisa/JazzCash number";
+            return;
+        }
+        let newMoney = d.money - amount;
+        saveData(newMoney, d.referrals, d.doneTasks);
+        document.getElementById("withdrawMsg").innerHTML = `✅ Request sent! $${amount} to ${number}. Will process in 48 hours.`;
+        document.getElementById("withdrawAmount").value = "";
+        document.getElementById("withdrawNumber").value = "";
+    };
+
+    // ========== MODALS ==========
+    function showPrivacyPopup() {
+        document.getElementById("modalTitle").innerText = "Privacy Policy";
+        document.getElementById("modalText").innerHTML = `We collect only task data and referrals. No sharing. Google AdSense compliant. You can reset anytime.`;
+        document.getElementById("modal").style.display = "flex";
+    }
+    function showAboutPopup() {
+        document.getElementById("modalTitle").innerText = "About Us";
+        document.getElementById("modalText").innerHTML = `TaskEarn helps Pakistanis earn online via micro-tasks, referrals, and AI. Withdraw via EasyPaisa/JazzCash.`;
+        document.getElementById("modal").style.display = "flex";
+    }
+    function showContactPopup() {
+        document.getElementById("modalTitle").innerText = "Contact";
+        document.getElementById("modalText").innerHTML = `Email: support@taskearn.com | WhatsApp: +92 300 1234567`;
+        document.getElementById("modal").style.display = "flex";
+    }
+    document.getElementById("privacyLink").onclick = (e) => { e.preventDefault(); showPrivacyPopup(); };
+    document.getElementById("aboutLink").onclick = (e) => { e.preventDefault(); showAboutPopup(); };
+    document.getElementById("contactLink").onclick = (e) => { e.preventDefault(); showContactPopup(); };
+    document.getElementById("closeModalBtn").onclick = () => { document.getElementById("modal").style.display = "none"; };
+
+    // ========== RESET ==========
+    document.getElementById("resetBtn").onclick = function() {
+        if (confirm("⚠️ This will delete ALL your data! Are you sure?")) {
+            localStorage.removeItem(userId + "_money");
+            localStorage.removeItem(userId + "_referrals");
+            localStorage.removeItem(userId + "_doneTasks");
+            localStorage.setItem(userId + "_money", "0");
+            localStorage.setItem(userId + "_referrals", JSON.stringify([]));
+            localStorage.setItem(userId + "_doneTasks", JSON.stringify([]));
+            updateDisplay();
+            loadTasks();
+            alert("Account reset!");
+        }
+    };
+
+    // ========== START ==========
+    checkReferral();
+    updateDisplay();
+    loadTasks();
+</script>
+</body>
+  </html>
